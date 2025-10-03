@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Online - Sổ Rau Thường</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e3a8a; /* A deep blue for text */
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: auto;
+        }
+        .question-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+        .question-card:hover {
+            transform: translateY(-3px);
+        }
+        .option {
+            display: block;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .option:hover {
+            background-color: #eef2ff; /* Light indigo */
+            border-color: #6366f1; /* Indigo */
+        }
+        .option.selected {
+            background-color: #c7d2fe; /* A bit darker indigo */
+            border-color: #4f46e5; /* Darker indigo */
+            color: #1e1b4b; /* Dark indigo text */
+        }
+        .option.correct {
+            background-color: #dcfce7 !important; /* Light green */
+            border-color: #22c55e !important; /* Green */
+            color: #15803d; /* Dark green text */
+        }
+        .option.incorrect {
+            background-color: #fee2e2 !important; /* Light red */
+            border-color: #ef4444 !important; /* Red */
+            color: #b91c1c; /* Dark red text */
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);
+        }
+        .btn-primary {
+            background-color: #3b82f6; /* Blue */
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
+        }
+        .btn-secondary {
+            background-color: #10b981; /* Emerald */
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
+        }
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            opacity: 0.08;
+            transform: rotate(-15deg);
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .results-summary {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            color: white;
+            padding: 32px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
+        }
+        input[type="radio"] {
+            display: none;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="quiz-container">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-blue-800 flex items-center justify-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <span>ÔN TẬP CÙNG TEAMDRCAT</span>
+            </h1>
+            <p class="text-slate-500 mt-2">Bài trắc nghiệm kiến thức: Sổ Rau Thường</p>
+        </header>
+
+        <!-- Results Display -->
+        <div id="results-container" class="hidden mb-6"></div>
+
+        <!-- Quiz Form -->
+        <form id="quiz-form">
+            <div id="questions-container"></div>
+            <div class="mt-8 text-center">
+                <button type="submit" id="submit-btn" class="btn btn-primary text-lg">Nộp bài</button>
+                <button type="button" id="retry-btn" class="btn btn-secondary text-lg hidden">Làm lại</button>
+            </div>
+        </form>
+
+        <!-- Footer -->
+        <footer class="mt-12 text-center">
+            <p class="font-bold text-slate-600">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Chọn một câu SAI, khi nói về giai đoạn sổ rau:",
+                options: [
+                    "Được định nghĩa là khoảng thời gian từ lúc thai được sanh ra cho đến khi rau sổ hoàn toàn",
+                    "Để diễn tiến được bình thường, cần phải có cấu trúc lớp nội mạc tử cung bình thường",
+                    "Cơ chế cầm máu sinh lý cần hai yếu tố chính là cơn co tử cung tốt và cơ chế đông máu bình thường",
+                    "Chỉ được gọi là sinh lý khi không kéo dài quá 30 phút",
+                    "Rau sổ kiểu Baudelocque là khi bề mặt của bánh rau ra trước"
+                ],
+                answer: "Rau sổ kiểu Baudelocque là khi bề mặt của bánh rau ra trước",
+                explanation: "Đây là câu sai. Rau sổ kiểu Baudelocque là mặt thai nhi (mặt con) của bánh rau ra trước. Bề mặt mẹ của bánh rau ra trước là kiểu Duncan."
+            },
+            {
+                question: "Giai đoạn III của cuộc chuyển dạ được tính thời điểm:",
+                options: [
+                    "Từ lúc bắt đầu đau bụng cho đến khi cổ tử cung mở hết",
+                    "Từ lúc cổ tử cung mở hết cho đến khi thai sổ hết ra ngoài",
+                    "Từ lúc thai nhi được sinh ra cho đến khi tử cung co hồi lại thành khối an toàn",
+                    "Từ lúc thai nhi được sinh ra cho tới khi rau được sổ hết ra ngoài",
+                    "Khoảng thời gian 2 giờ sau khi sanh"
+                ],
+                answer: "Từ lúc thai nhi được sinh ra cho tới khi rau được sổ hết ra ngoài",
+                explanation: "Giai đoạn III (giai đoạn sổ rau) được tính từ ngay sau khi thai sổ ra ngoài cho đến khi bánh rau được sổ ra hoàn toàn."
+            },
+            {
+                question: "Giai đoạn bong rau sinh lý được giới hạn trong vòng bao nhiêu lâu sau khi thai sổ?",
+                options: ["05 phút", "10 phút", "30 phút", "60 phút", "90 phút"],
+                answer: "30 phút",
+                explanation: "Thời gian sổ rau sinh lý trung bình là 15-20 phút, và được giới hạn trong vòng 30 phút. Quá 30 phút được xem là sót rau."
+            },
+            {
+                question: "Sau khi thai đã sổ, dấu hiệu nào sau đây cho biết rau đã bong?",
+                options: [
+                    "Dùng cạnh bàn tay ấn trên xương vệ, đẩy tử cung lên trên thấy dây rốn bị rút vào trong âm đạo.",
+                    "Dùng cạnh bàn tay ấn trên xương vệ, đẩy tử cung lên trên thấy dây rốn không bị di chuyển lên theo.",
+                    "Thấy có ra máu ở âm đạo.",
+                    "Sau khi thai đã sổ được 30 phút.",
+                    "Kéo dây rốn thấy tụt ra dễ dàng"
+                ],
+                answer: "Dùng cạnh bàn tay ấn trên xương vệ, đẩy tử cung lên trên thấy dây rốn không bị di chuyển lên theo.",
+                explanation: "Đây là nghiệm pháp bong rau (Nghiệm pháp Booc-Đơ-Lếch dương tính), chứng tỏ bánh rau đã bong và nằm trong đoạn dưới tử cung hoặc âm đạo."
+            },
+            {
+                question: "Ranh giới nơi rau bong trong giai đoạn bong và sổ rau là:",
+                options: [
+                    "Giữa lớp nội sản mạc và trung sản mạc",
+                    "Giữa lớp trung sản mạc và ngoại sản mạc",
+                    "Giữa lớp màng rụng và màng đệm",
+                    "Giữa lớp chắc (đặc) và lớp xốp của màng rụng",
+                    "Giữa lớp nội mạc tử cung và lớp mô đệm bên dưới"
+                ],
+                answer: "Giữa lớp chắc (đặc) và lớp xốp của màng rụng",
+                explanation: "Rau bong ở lớp xốp của nội mạc tử cung, đây là lớp có nhiều mạch máu và tuyến, dễ bong tróc."
+            },
+            {
+                question: "Cơ chế bong rau được khởi phát là do:",
+                options: [
+                    "Bánh rau co nhỏ lại.",
+                    "Máu cục sau rau.",
+                    "Tử cung co nhỏ lại .",
+                    "Đỡ thai ra ngoài giật vào cuống rốn."
+                ],
+                answer: "Tử cung co nhỏ lại .",
+                explanation: "Sau khi thai sổ, tử cung co nhỏ lại đột ngột làm diện tích bám của bánh rau bị thu hẹp, gây ra sự chênh lệch và dẫn đến bong rau."
+            },
+            {
+                question: "Dấu hiệu nào giúp phát hiện sớm chảy máu sau đẻ:",
+                options: [
+                    "Mạch (nhịp tim) trên 90 lần/ phút.",
+                    "Huyết áp hạ.",
+                    "Tử cung cao trên rốn.",
+                    "Tử cung mềm.",
+                    "Lượng máu mất trên 300 ml."
+                ],
+                answer: "Mạch (nhịp tim) trên 90 lần/ phút.",
+                explanation: "Mạch nhanh là dấu hiệu sớm nhất của tình trạng mất máu, cơ thể phản ứng bằng cách tăng nhịp tim để bù trừ."
+            },
+            {
+                question: "Người mẹ nên cho con bú sớm sau đẻ trong khoảng thời gian nào:",
+                options: [
+                    "≤ 30 phút",
+                    "6 giờ",
+                    "24 giờ",
+                    "Khi nào xuống sữa"
+                ],
+                answer: "≤ 30 phút",
+                explanation: "Cho con bú sớm trong vòng 30 phút đầu sau sinh giúp kích thích co hồi tử cung (nhờ Oxytocin) và giúp trẻ nhận được sữa non."
+            },
+            {
+                question: "Sau khi sổ rau nếu thấy chảy máu thì cần làm trước nhất:",
+                options: [
+                    "Tiêm ngay thuốc co tử cung.",
+                    "Kiểm soát tử cung ngay.",
+                    "Đo mạch, huyết áp, kiểm tra máu chảy từ đâu.",
+                    "Thông tiểu ngay."
+                ],
+                answer: "Đo mạch, huyết áp, kiểm tra máu chảy từ đâu.",
+                explanation: "Việc đầu tiên là đánh giá tổng trạng (dấu hiệu sinh tồn) và xác định nguyên nhân chảy máu để có hướng xử trí chính xác."
+            },
+            {
+                question: "Chọn câu đúng nhất nói về bong rau kiểu Beaudelocque:",
+                options: [
+                    "Bong từ trung tâm ra ngoại biên",
+                    "Bong từ ngoại biên vào trung tâm",
+                    "Bong từ rìa bên này bánh rau sang bờ bên đối diện",
+                    "Ít gặp hơn kiểu Duncan",
+                    "Thường gây chảy máu"
+                ],
+                answer: "Bong từ trung tâm ra ngoại biên",
+                explanation: "Kiểu Beaudelocque (hay Baudelocque) là rau bong từ trung tâm, máu cục sau rau sẽ đẩy bánh rau bong dần ra ngoại vi."
+            },
+            {
+                question: "Sự bong rau thường xảy ra sau khi thai sổ phải trải qua mấy thì?",
+                options: ["1 thì", "2 thì.", "3 thì.", "4 thì."],
+                answer: "3 thì.",
+                explanation: "Quá trình sổ rau gồm 3 thì: thì bong rau, thì rau xuống và thì sổ rau."
+            },
+            {
+                question: "Sau khi bong rau, rau sẽ được sổ ra ngoài theo bao nhiêu cách?",
+                options: ["5 cách.", "4 cách.", "3 cách.", "2 cách."],
+                answer: "2 cách.",
+                explanation: "Có hai cách sổ rau chính: Kiểu Baudelocque (mặt con ra trước) và kiểu Duncan (mặt mẹ ra trước)."
+            },
+            {
+                question: "Chọn ra 1 câu SAI trong nghiệm pháp bong rau:",
+                options: [
+                    "Để kiểm tra xem bánh rau đã bong chưa",
+                    "Quan sát sự thay đổi vị trí của cuống rau so với âm đạo",
+                    "Thực hiện bằng cách dùng bờ trụ của bàn tay ấn vào thành bụng trên khớp vệ",
+                    "Thực hiện bằng cách kéo vào dây rau, xem bánh rau có tụt ra không."
+                ],
+                answer: "Thực hiện bằng cách kéo vào dây rau, xem bánh rau có tụt ra không.",
+                explanation: "Kéo dây rốn khi rau chưa bong có thể gây đứt dây rốn, lộn tử cung hoặc bong rau không hoàn toàn. Đây là hành động nguy hiểm và không phải là cách thực hiện nghiệm pháp."
+            },
+            {
+                question: "Điều nào sau đây SAI khi nói về dấu hiệu rau đã bong:",
+                options: [
+                    "Dây rốn bị đẩy ra ngoài âm đạo và dài thêm",
+                    "Sờ thấy bánh rau trong âm đạo",
+                    "Nghiệm pháp bong rau dương tính",
+                    "Thấy màng rau trôi ra ngoài âm đạo"
+                ],
+                answer: "Thấy màng rau trôi ra ngoài âm đạo",
+                explanation: "Màng rau chỉ ra ngoài cùng với bánh rau hoặc sau khi bánh rau đã sổ. Thấy màng rau không phải là dấu hiệu của việc rau đã bong."
+            },
+            {
+                question: "Nguyên nhân của chảy máu trong giai đoạn rau bong và sổ là. NGOẠI TRỪ:",
+                options: [
+                    "Đờ tử cung",
+                    "Chấn thương đường sinh dục",
+                    "Rau cài răng lược bán phần",
+                    "Cơn co tử cung mạnh"
+                ],
+                answer: "Cơn co tử cung mạnh",
+                explanation: "Cơn co tử cung mạnh và tốt là yếu tố giúp cầm máu sinh lý sau sinh. Các nguyên nhân khác đều gây chảy máu."
+            },
+            {
+                question: "Những yếu tố sau cần thiết cho việc sổ rau tự nhiên, NGOẠI TRỪ:",
+                options: [
+                    "Nữ hộ sinh cần ấn và xoa bóp đáy tử cung sớm",
+                    "Thời gian nghỉ ngơi sinh lý của tử cung",
+                    "Cấu trúc bánh rau bình thường",
+                    "Cơ chế đông máu bình thường"
+                ],
+                answer: "Nữ hộ sinh cần ấn và xoa bóp đáy tử cung sớm",
+                explanation: "Ấn và xoa bóp đáy tử cung quá sớm khi rau chưa bong có thể gây bong rau không hoàn toàn và chảy máu. Cần tôn trọng thời gian nghỉ ngơi sinh lý của tử cung."
+            },
+            {
+                question: "Các dấu hiệu sau cần theo dõi trong thời kỳ bong rau, NGOẠI TRỪ:",
+                options: [
+                    "Đo chiều dài của dây rốn và màng rau",
+                    "Quan sát tổng trạng và dấu hiệu sinh tồn",
+                    "Theo dõi lượng máu mất và thời gian bong rau",
+                    "Theo dõi sự di chuyển của đáy tử cung"
+                ],
+                answer: "Đo chiều dài của dây rốn và màng rau",
+                explanation: "Chiều dài dây rốn và màng rau chỉ được kiểm tra sau khi bánh rau đã sổ hoàn toàn."
+            },
+            {
+                question: "Khi kiểm tra bánh rau và màng rau, thấy đặc điểm nào sau đây của màng rau là không bình thường:",
+                options: [
+                    "Chiều dài của màng dài màng rau trên 10 cm",
+                    "Màng rau màu trắng",
+                    "Màng rau có màu vàng xanh",
+                    "Màng rau có chỗ thai chui ra là hình tròn đều đặn"
+                ],
+                answer: "Màng rau có màu vàng xanh",
+                explanation: "Màng rau có màu vàng xanh là dấu hiệu của nước ối có phân su, cho thấy tình trạng suy thai có thể đã xảy ra."
+            },
+            {
+                question: "Quan sát hình dạng tử cung sau khi thai sổ, nếu thấy tử cung đang ở dạng hình cầu, đáy tử cung ở dưới rốn từ từ chuyển sang hình bầu không đều, đáy tử cung lên cao trên rốn. Hiện tượng này thường tương ứng với:",
+                options: [
+                    "Khối cầu an toàn",
+                    "Rau bắt đầu bong",
+                    "Rau đã bong và đang di chuyển xuống đoạn dưới",
+                    "Rau đã sổ"
+                ],
+                answer: "Rau đã bong và đang di chuyển xuống đoạn dưới",
+                explanation: "Khi rau đã bong và tụt xuống đoạn dưới, nó sẽ đẩy đáy tử cung lên cao trên rốn và tử cung có hình dạng không đều."
+            },
+            {
+                question: "Cơ chế cầm máu quan trọng nhất trong giai đoạn sổ rau là:",
+                options: [
+                    "Tăng các yếu tố đông máu khi có thai",
+                    "Đông máu trong các mạch máu ở thành tử cung do hiện tượng co mạch",
+                    "Co thắt các bó cơ đan chéo ở thân tử cung",
+                    "Giảm rõ rệt áp lực máu ở các tiểu động mạch tử cung"
+                ],
+                answer: "Co thắt các bó cơ đan chéo ở thân tử cung",
+                explanation: "Các sợi cơ đan chéo của tử cung khi co lại sẽ siết chặt các mạch máu đi xuyên qua nó, đây là cơ chế cầm máu sinh lý chính, được ví như những 'nút thắt sống'."
+            },
+            {
+                question: "Nghiệm pháp bong rau thường được tiến hành vào thời điểm:",
+                options: [
+                    "Ngay sau khi sổ rau",
+                    "Ngay khi có dấu hiệu chảy máu",
+                    "Thời kỳ hậu sản",
+                    "30 phút sau sổ thai"
+                ],
+                answer: "30 phút sau sổ thai",
+                explanation: "Nghiệm pháp được thực hiện khi nghi ngờ rau chưa bong sau một khoảng thời gian chờ đợi (thường là 15-30 phút) hoặc khi có dấu hiệu gợi ý rau đã bong để xác nhận."
+            },
+            {
+                question: "Hãy lựa chọn cách xử trí phù hợp nhất: trong khi đỡ rau nếu màng rau chưa bong hết thì:",
+                options: [
+                    "Hạ thấp bánh rau xuống để trọng lượng bánh rau kéo bong nốt phần màng còn lại",
+                    "Nếu không được có thể cho tay vào buồng tử cung lấy nốt phần màng còn",
+                    "Có thể cầm bánh rau bằng hai bàn tay rồi kéo bánh rau ra",
+                    "Không cần thiết để lấy nốt phần màng còn lại"
+                ],
+                answer: "Hạ thấp bánh rau xuống để trọng lượng bánh rau kéo bong nốt phần màng còn lại",
+                explanation: "Đây là cách nhẹ nhàng và an toàn nhất, dùng chính trọng lượng của bánh rau để kéo màng bong ra tự nhiên."
+            },
+            {
+                question: "Xác định câu đúng về số lượng cách bong rau và sổ rau:",
+                options: [
+                    "2 kiểu bong và 2kiểu sổ",
+                    "2 kiểu bong và 1 kiểu sổ.",
+                    "2 kiểu bong và 3kiểu sổ.",
+                    "1kiểu bong và 2 kiểu sổ"
+                ],
+                answer: "2 kiểu bong và 2kiểu sổ",
+                explanation: "Có 2 kiểu bong (từ trung tâm hoặc từ ngoại vi) và 2 kiểu sổ (kiểu Baudelocque và kiểu Duncan) tương ứng."
+            },
+            {
+                question: "Trong thời kỳ sổ rau thường phải theo dõi, NGOẠI TRỪ:",
+                options: [
+                    "Theo dõi tình trạng chảy máu sau đẻ để can thiệp kịp thời.",
+                    "Theo dõi toàn trạng mẹ : mạch, huyết áp, ra máu âm đạo.",
+                    "Theo dõi dấu hiệu tại chỗ: vị trí cuống rau, chảy máu âm đạo,",
+                    "Theo dõi sự xuống sữa để cho con được bú sớm"
+                ],
+                answer: "Theo dõi sự xuống sữa để cho con được bú sớm",
+                explanation: "Việc theo dõi xuống sữa quan trọng nhưng không phải là ưu tiên cấp cứu trong giai đoạn sổ rau, giai đoạn này cần tập trung theo dõi các dấu hiệu băng huyết."
+            },
+            {
+                question: "Chọn câu SAI trong cách đỡ rau:",
+                options: [
+                    "Tay phải cầm kẹp cuống rau nâng lên ngang mức thai phụ nằm",
+                    "Tay trái đẩy tử cung lên trên và ra sau rồi đẩy tử cung về phía tiểu khung",
+                    "Kéo dây rau để bánh rau trôi ra ngoài",
+                    "Nếu màng bong khó, ta đặt bánh rau vào giữa 2 lòng bàn tay rồi xoay tròn để bong nốt màng"
+                ],
+                answer: "Kéo dây rau để bánh rau trôi ra ngoài",
+                explanation: "Tuyệt đối không được kéo dây rốn khi đỡ rau vì nguy cơ gây đứt dây rốn hoặc lộn tử cung. Thủ thuật đỡ rau (kéo dây rốn có kiểm soát) cần thực hiện đúng kỹ thuật."
+            },
+            {
+                question: "Lượng máu dự trữ trong các hồ huyết của tuần hoàn tử cung rau là:",
+                options: ["450ml", "300ml", "250ml", "350ml"],
+                answer: "300ml",
+                explanation: "Lượng máu trong hồ huyết khoảng 250-300ml, cộng với lượng máu chảy khi rau bong, tổng lượng máu mất sinh lý trong cuộc đẻ khoảng 250-300ml."
+            },
+            {
+                question: "Chỉ định bóc rau nhân tạo nào sau đây là SAI:",
+                options: [
+                    "Quá 30 phút mà rau chưa bong",
+                    "Chảy máu nhiều > 300ml sau sổ thai",
+                    "Cần kiểm tra sự vẹn toàn của tử cung sau khi sổ thai",
+                    "Để loại trừ rau cài răng lược"
+                ],
+                answer: "Để loại trừ rau cài răng lược",
+                explanation: "Bóc rau nhân tạo không phải để loại trừ rau cài răng lược. Ngược lại, nếu nghi ngờ rau cài răng lược thì chống chỉ định bóc rau vì có thể gây thủng tử cung và chảy máu ồ ạt."
+            },
+            {
+                question: "Điều nào sau đây SAI, khi nói về sự co hồi tử cung của sản phụ sau sinh:",
+                options: [
+                    "Ở người con so co hồi nhanh hơn ở người con rạ",
+                    "Người cho con bú co hồi nhanh hơn người không cho con bú",
+                    "Người bị nhiễm trùng co hồi nhanh hơn không bị nhiễm trùng",
+                    "Tử cung có sẹo mổ co hồi chậm hơn không có sẹo mổ"
+                ],
+                answer: "Người bị nhiễm trùng co hồi nhanh hơn không bị nhiễm trùng",
+                explanation: "Nhiễm trùng (viêm nội mạc tử cung) làm cho tử cung co hồi chậm lại, đây là một trong những nguyên nhân gây chậm co hồi tử cung sau sinh."
+            },
+            {
+                question: "Mục đích của nghiệm pháp bong rau là để:",
+                options: [
+                    "Chẩn đoán xem rau có bong không",
+                    "Chẩn đoán mức độ rau bong",
+                    "Đánh giá rau đã bong hoàn toàn chưa",
+                    "Xác định kiểu rau bong"
+                ],
+                answer: "Đánh giá rau đã bong hoàn toàn chưa",
+                explanation: "Nghiệm pháp giúp xác nhận rằng bánh rau đã bong hoàn toàn khỏi thành tử cung và sẵn sàng để sổ ra ngoài."
+            },
+            {
+                question: "Sau khi sổ rau tình huống chảy máu nào sau đây ít xảy ra:",
+                options: [
+                    "Máu chảy ồ ạt thành dòng dễ phát hiện",
+                    "Máu chảy ri rỉ từng ít dễ bỏ qua",
+                    "Máu chảy và đọng trong buồng tử cung ra ngoài âm đạo ít",
+                    "Chảy máu do rối loạn đông máu"
+                ],
+                answer: "Chảy máu do rối loạn đông máu",
+                explanation: "Chảy máu do rối loạn đông máu là nguyên nhân hiếm gặp nhất trong 4 nguyên nhân chính của băng huyết sau sinh (Đờ tử cung, Chấn thương, Sót rau, Rối loạn đông máu)."
+            },
+            {
+                question: "Trong giai đoạn sổ rau, kích thước tử cung ở thời kỳ nghỉ ngơi sinh lý:",
+                options: [
+                    "Bề cao tử cung 10- 12 cm, bề ngang 9 cm",
+                    "Bề cao tử cung 13-15 cm, bề ngang 12 cm",
+                    "Bề cao tử cung 13- 15 cm, bề ngang 10 cm",
+                    "Bề cao tử cung 18- 22 cm, bề ngang 9 cm"
+                ],
+                answer: "Bề cao tử cung 13-15 cm, bề ngang 12 cm",
+                explanation: "Ngay sau khi thai sổ, tử cung co nhỏ lại, đáy TC ở dưới rốn, kích thước khoảng 13-15cm x 12cm."
+            },
+            {
+                question: "Chọn cách xử trí tốt nhất: Khi sổ rau, nếu bánh rau đã bong nhưng bị cầm tù trong tử cung ta có thể:",
+                options: [
+                    "Cho tay vào lòng tử cung lấy rau ra",
+                    "Kéo mạnh pince kẹp rốn, kết hợp tay trên ấn bụng, đẩy thân tử cung lên trên",
+                    "Cầm pince kẹp rốn kéo nhẹ bánh rau xuống cùng với động tác ấn của bàn tay trên bụng",
+                    "Ngưng ngay thủ thuật, chờ tiếp cho rau ra tự nhiên"
+                ],
+                answer: "Cho tay vào lòng tử cung lấy rau ra",
+                explanation: "Khi rau đã bong nhưng bị kẹt lại (thường do cổ tử cung co thắt), chỉ định bóc rau nhân tạo (cho tay vào lấy rau) là phù hợp nhất."
+            },
+            {
+                question: "Xử trí tích cực giai đoạn 3 là:",
+                options: [
+                    "Tiêm bắp 10 UI oxytocin sau sổ thai ,kéo dây rốn có kiểm soát, xoa đáy tử cung sau sổ rau",
+                    "Bóc rau nhân tạo.",
+                    "Truyền tĩnh mạch 500 ml dung dich dextrose 5% với 5 UI oxytocin.",
+                    "Tôn trọng thời gian nghỉ ngơi sinh lý sau khi thai sổ."
+                ],
+                answer: "Tiêm bắp 10 UI oxytocin sau sổ thai ,kéo dây rốn có kiểm soát, xoa đáy tử cung sau sổ rau",
+                explanation: "Đây là 3 bước chuẩn của xử trí tích cực giai đoạn 3, giúp phòng ngừa băng huyết sau sinh hiệu quả."
+            },
+            {
+                question: "Bong rau kiểu Baudelocque chiếm tỷ lệ:",
+                options: ["50%", "60%", "70%", "75%"],
+                answer: "75%",
+                explanation: "Kiểu Baudelocque (bong từ trung tâm, mặt con ra trước) là kiểu thường gặp nhất, chiếm khoảng 75% các trường hợp."
+            },
+            {
+                question: "Bong rau kiểu Duncan chiếm tỷ lệ:",
+                options: ["50%", "45%", "35%", "25%"],
+                answer: "25%",
+                explanation: "Kiểu Duncan (bong từ ngoại vi, mặt mẹ ra trước) ít gặp hơn, chiếm khoảng 25% các trường hợp."
+            },
+            {
+                question: "Diện tích trung bình của các vi nhung mao bánh rau là:",
+                options: ["12 - 14m2", "8 - 10m2", "6 - 9m2", "5 - 7m2"],
+                answer: "12 - 14m2",
+                explanation: "Bánh rau có diện tích trao đổi chất rất lớn nhờ hệ thống vi nhung mao, trung bình từ 12-14 mét vuông."
+            },
+            {
+                question: "Khối cầu an toàn của tử cung được hình thành, sau khi sổ rau và tồn tại kéo dài sau sinh:",
+                options: ["1 giờ", "2 giờ", "6 giờ", "24 giờ"],
+                answer: "2 giờ",
+                explanation: "Khối cầu an toàn là tình trạng tử cung co cứng tốt ngay sau sổ rau, cần được duy trì và theo dõi chặt chẽ trong 2 giờ đầu sau sinh để phòng băng huyết."
+            }
+        ];
+
+
+        const questionsContainer = document.getElementById('questions-container');
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const resultsContainer = document.getElementById('results-container');
+        
+        let shuffledQuestions = [];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuiz() {
+            // Reset state
+            resultsContainer.innerHTML = '';
+            resultsContainer.classList.add('hidden');
+            questionsContainer.innerHTML = '';
+            submitBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+
+            shuffledQuestions.forEach((quizItem, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.classList.add('question-card');
+                questionElement.setAttribute('id', `question-${index}`);
+
+                const questionTitle = document.createElement('h3');
+                questionTitle.classList.add('text-lg', 'font-semibold', 'mb-4');
+                questionTitle.innerText = `Câu ${index + 1}: ${quizItem.question}`;
+                questionElement.appendChild(questionTitle);
+
+                const optionsContainer = document.createElement('div');
+                
+                quizItem.options.forEach(option => {
+                    const optionId = `q${index}_${option.replace(/\s+/g, '-')}`;
+                    
+                    const optionLabel = document.createElement('label');
+                    optionLabel.classList.add('option');
+                    optionLabel.setAttribute('for', optionId);
+
+                    const optionInput = document.createElement('input');
+                    optionInput.setAttribute('type', 'radio');
+                    optionInput.setAttribute('name', `question${index}`);
+                    optionInput.setAttribute('value', option);
+                    optionInput.setAttribute('id', optionId);
+
+                    optionLabel.appendChild(optionInput);
+                    optionLabel.append(` ${option}`);
+                    optionsContainer.appendChild(optionLabel);
+
+                    optionLabel.addEventListener('click', () => {
+                        // Remove 'selected' from sibling labels
+                        const siblings = optionsContainer.querySelectorAll('.option');
+                        siblings.forEach(sibling => sibling.classList.remove('selected'));
+                        // Add 'selected' to clicked label
+                        optionLabel.classList.add('selected');
+                    });
+                });
+
+                questionElement.appendChild(optionsContainer);
+                questionsContainer.appendChild(questionElement);
+            });
+        }
+
+        quizForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let score = 0;
+            const userAnswers = [];
+
+            shuffledQuestions.forEach((quizItem, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                userAnswers.push(selectedOption ? selectedOption.value : null);
+
+                if (selectedOption && selectedOption.value === quizItem.answer) {
+                    score++;
+                }
+            });
+
+            displayResults(score, userAnswers);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        retryBtn.addEventListener('click', () => {
+            loadQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        function displayResults(score, userAnswers) {
+            submitBtn.classList.add('hidden');
+            retryBtn.classList.remove('hidden');
+
+            // Display summary
+            resultsContainer.innerHTML = `
+                <div class="results-summary mb-8">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-2">Hoàn thành bài trắc nghiệm!</h2>
+                    <p class="text-xl">Bạn đã trả lời đúng <span class="font-bold text-yellow-300">${score}</span> trên <span class="font-bold text-yellow-300">${shuffledQuestions.length}</span> câu.</p>
+                </div>
+            `;
+            resultsContainer.classList.remove('hidden');
+
+            // Highlight answers
+            shuffledQuestions.forEach((quizItem, index) => {
+                const questionCard = document.getElementById(`question-${index}`);
+                const options = questionCard.querySelectorAll('.option');
+                const radioButtons = questionCard.querySelectorAll('input[type="radio"]');
+                
+                // Disable all radio buttons for this question
+                radioButtons.forEach(radio => radio.disabled = true);
+
+                options.forEach(option => {
+                    const optionValue = option.innerText.trim();
+                    const userAnswer = userAnswers[index];
+                    
+                    // Remove hover effects
+                    option.classList.remove('selected');
+                    option.style.cursor = 'default';
+                    option.onmouseenter = null;
+                    option.onmouseleave = null;
+
+                    if (optionValue === quizItem.answer) {
+                        option.classList.add('correct');
+                    } else if (optionValue === userAnswer) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                // Add explanation
+                const explanationElement = document.createElement('div');
+                explanationElement.classList.add('mt-4', 'p-3', 'bg-blue-50', 'text-blue-800', 'rounded-lg', 'border', 'border-blue-200');
+                explanationElement.innerHTML = `<span class="font-semibold">Giải thích:</span> ${quizItem.explanation}`;
+                questionCard.appendChild(explanationElement);
+                
+            });
+        }
+
+        // Initial load
+        loadQuiz();
+    </script>
+</body>
+</html>
